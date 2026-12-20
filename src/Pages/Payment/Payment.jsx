@@ -27,6 +27,7 @@ function Payment() {
   const stripe = useStripe();
   const elements = useElements();
   const navigate = useNavigate();
+  const checkoutEnabled = import.meta.env.VITE_ENABLE_DEMO_CHECKOUT === "true" && Boolean(import.meta.env.VITE_PAYMENT_API_URL);
 
   const handleChange = (e) => {
     // console.log(e);
@@ -34,13 +35,14 @@ function Payment() {
   };
 
   const handlePayment = async (e) => {
-    e.preventDefault(); //To prevent form's default behavior of refreshing page on submit, thus we won't lose our state data.
+    e.preventDefault();
+    if (!checkoutEnabled || !stripe || !elements || !db || !user?.uid || processing) return; //To prevent form's default behavior of refreshing page on submit, thus we won't lose our state data.
     try {
       setProcessing(true);
       // Step 1. We reach out to the backend || firebase functions to get the client secret (we use axios to fetch the data)
       const response = await axiosInstance({
         method: "POST",
-        url: `/payment/create?total=${total * 100}`,
+        url: `/payment/create?total=${Math.round(total * 100)}`,
       });
       // console.log(response.data);
       const clientSecret = response.data?.clientSecret;
@@ -51,13 +53,17 @@ function Payment() {
       //     card: elements.getElement(CardElement),
       //   },
       // });
-      const { paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+      const { paymentIntent, error: confirmationError } = await stripe.confirmCardPayment(clientSecret, {
         payment_method: {
           card: elements.getElement(CardElement),
         },
       }); //Destructuring the "confirmation" object and accessing it's property "paymentIntent"
 
-      console.log(paymentIntent);
+      if (confirmationError || !paymentIntent || paymentIntent.status !== "succeeded" || paymentIntent.livemode) {
+        setCardError(confirmationError?.message || "The test payment was not completed.");
+        setProcessing(false);
+        return;
+      }
 
       // Step 3. Orders are saved in  (firebase's db) and are thus cleared from the cart/basket
       //We start by importing "{ db } from "../../utils/firebase", which we have exported previously
@@ -87,7 +93,7 @@ function Payment() {
   return (
     <Layout>
       {/* header */}
-      <div className={classes.payment_header}>Checkout ({totalItem}) items</div>
+      <div className={classes.payment_header}>Demo checkout ({totalItem} items)</div>
       {/* payment method */}
       <section className={classes.payment}>
         {/* address */}
@@ -119,7 +125,9 @@ function Payment() {
                 {cardError && (
                   <small style={{ color: "red" }}>{cardError}</small>
                 )}
-                <CardElement onChange={handleChange} />
+                <p style={{marginBottom:16}}>Demo checkout only. Do not enter real payment details.</p>
+                <CardElement onChange={handleChange} options={{disabled: !checkoutEnabled}} />
+                {!checkoutEnabled && <p role="status" style={{marginTop:12}}>Test checkout submission is unavailable until the sandbox backend is configured.</p>}
                 {/* price */}
                 <div className={classes.payment_price}>
                   <div>
@@ -131,14 +139,14 @@ function Payment() {
                   These hooks (useStripe, useElements) may return null before Stripe is
                   fully loaded. So you should disable the button until they're
                   ready. */}
-                  <button type="submit" disabled={!stripe || !elements}>
+                  <button type="submit" disabled={!checkoutEnabled || !stripe || !elements || processing || total <= 0}>
                     {processing ? (
                       <div className={classes.loading}>
                         <ClipLoader color="gray" size={12} />
                         <p>Please Wait...</p>
                       </div>
                     ) : (
-                      "Pay Now"
+                      "Submit test payment"
                     )}
                   </button>
                 </div>

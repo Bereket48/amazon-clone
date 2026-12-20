@@ -1,22 +1,56 @@
-# 🛒 Amazon Clone
+# Gulit
 
-A full-stack e-commerce app inspired by Amazon. Built as a school project using React (frontend), Firebase (backend), and Stripe for secure payments.
+Gulit is a full-stack e-commerce application featuring product discovery, account management, shopping cart functionality and order history, with an integrated Stripe sandbox payment workflow.
 
-## Live Features
+## Features
 
-- User signup/login (Firebase Auth)
-- Browse products and add to cart
-- Secure checkout via Stripe
-- Order storage in Firestore
-- Fully deployed backend on Firebase Functions
+- Product catalogue and category-based browsing
+- Keyword search and product filtering
+- Product detail pages
+- Shopping cart and quantity management
+- User registration and authentication
+- Persistent order history
+- Stripe sandbox payment integration
+- Responsive user interface
 
-## Tech Stack
+## Technology Stack
 
-- **Frontend:** React, Vite, Axios
-- **Backend:** Firebase Functions (Express.js)
-- **Database:** Firestore
-- **Auth:** Firebase Authentication
-- **Payments:** Stripe API
-- **Deployment:** Firebase Hosting & Cloud Functions
+| Layer                | Technologies                                |
+| -------------------- | ------------------------------------------- |
+| Frontend             | React, Vite, JavaScript, CSS Modules        |
+| Backend              | Node.js, Express.js                         |
+| Authentication       | Firebase Authentication                     |
+| Database             | Cloud Firestore                             |
+| Payment integration  | Stripe                                      |
+| Cloud infrastructure | Google Cloud, Firebase Functions, Cloud Run |
+| Frontend hosting     | Netlify                                     |
+| Product data         | Fake Store API                              |
+| Version control      | Git, GitHub                                 |
 
-   Disclaimer: This project is an educational replica of Amazon and is not affiliated with or endorsed by Amazon.com, Inc. The logo and branding are used under fair use for non-commercial educational purposes.
+## Architecture
+
+The React frontend communicates with Firebase for authentication and order management. An Express.js REST API running on Firebase Cloud Functions handles Stripe payment intent creation.
+
+The frontend is configured for continuous deployment through GitHub and Netlify.
+
+## Getting Started
+
+1. Clone the repository.
+2. Install dependencies using `npm ci`.
+3. Create an `.env.local` file using `.env.example` as a template.
+4. Configure your Firebase environment variables.
+5. Start the development server using `npm run dev`.
+
+## Payment Integration
+
+Stripe is configured for sandbox testing. Checkout is currently disabled pending secure backend integration and end-to-end verification.
+
+## Project Background
+
+Originally developed during a full-stack software engineering bootcamp, the application has since evolved into Gulit, with an independent visual identity and improved functionality.
+
+## Author
+
+**Bereket Abate Gugsa**
+
+[Portfolio](https://www.bereketabate.com) | [GitHub](https://github.com/Bereket48)

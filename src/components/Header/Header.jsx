@@ -1,131 +1,39 @@
-import React, { useContext } from "react";
-import classes from "./Header.module.css";
-import { SlLocationPin } from "react-icons/sl";
-import { BsSearch } from "react-icons/bs";
-import LowerHeader from "./LowerHeader";
-import { BiCart } from "react-icons/bi";
-import amazonLogo from "../../assets/amazonLogo.png"; // We need this unless we use a direct url in the img's src.
-import { Link } from "react-router-dom";
+import React, { useContext, useState, useEffect } from "react";
+import styles from "./Header.module.css";
+import { FiSearch, FiShoppingBag, FiUser, FiMapPin, FiGlobe } from "react-icons/fi";
+import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import { DataContext } from "../DataProvider/DataProvider";
 import { auth } from "../../utils/firebase";
 import { Type } from "../../utils/action.type";
+import { categoryInfos } from "../Category/categoryFullInfos";
+import LowerHeader from "./LowerHeader";
 
-function Header() {
-  // const [state,dispatch]=useContext(DataContext) // Destructuring "state" we can access basket as used below
-  const [{ basket, user }, dispatch] = useContext(DataContext);
-  return (
-    <>
-      <section className={classes.fixed}>
-        <section>
-          <div className={classes.header_container}>
-            {/* logo section */}
-            <div className={classes.logo_container}>
-              <Link to="/">
-                <img src={amazonLogo} alt="amazon logo" />
-              </Link>
-              {/* Logo image sourced from assets pngimg.com */}
-              <div className={classes.delivery}>
-                <span>
-                  <SlLocationPin />
-                </span>
-                <div>
-                  <p>Deliver to</p>
-                  <span>Ethiopia</span>
-                </div>
-              </div>
-            </div>
-            {/* search section */}
-            <div className={classes.search}>
-              <select name="" id="">
-                <option value="">All</option>
-              </select>
-              <input type="text" />
-              <BsSearch size={38} />
-            </div>
-            {/* other section */}
-            <div className={classes.order_container}>
-              <Link to="" className={classes.language}>
-                <img
-                  src="https://upload.wikimedia.org/wikipedia/en/thumb/a/a4/Flag_of_the_United_States.svg/1024px-Flag_of_the_United_States.svg.png"
-                  alt=""
-                />
-                <select name="" id="">
-                  <option value="">EN</option>
-                </select>
-              </Link>
-              {/* <Link to={user ? "#" : "/auth"}> 
-                <div>
-                  {user ? (
-                    <>
-                      <p>Hello {user?.email?.split("@")[0]}</p>
-                      <span onClick={() => auth.signOut()}>Sign Out</span>
-                    </>
-                  ) : (
-                    <>
-                      <p>Hello, Sign In</p>
-                      <span>Account & Lists</span>
-                    </>
-                  )}
-                </div>
-              </Link> */}
-              {/* ************************************The block above worked fine but the Link to=...."#" needed improvement (code from lesson)*/}
-              {/* {user ? (
-                <div
-                  className={classes.authSection} //******************Needed some additions on the Header.module.css file to add the hover effect
-                  onClick={() => auth.signOut()}
-                  style={{ cursor: "pointer" }}
-                >
-                  <p>Hello {user?.email?.split("@")[0]}</p>
-                  <span>Sign Out</span>
-                </div>
-              ) : (
-                <Link to="/auth" className={classes.authSection}> 
-                  <p>Hello, Sign In</p>
-                  <span>Account & Lists</span>
-                </Link> 
-              )} */}
-              {/* ************************************Link is only utilized when there isn't a logged in user. But this block of code still needs improvement to add functionality that clears off items in the cart when a user logs out. ((block of code not from lesson))*/}
-              {user ? (
-                <div
-                  className={classes.authSection}
-                  onClick={() => {
-                    //****************************Does three things on SignOut, empties local storage, empties basket state and logs the user out  (block of code not from lesson)*/
-                    // Clear cart in context state
-                    dispatch({ type: Type.EMPTY_BASKET });
-
-                    // Remove cart from localStorage
-                    localStorage.removeItem("basket");
-
-                    // Sign out
-                    auth.signOut();
-                  }}
-                  style={{ cursor: "pointer" }}
-                >
-                  <p>Hello {user?.email?.split("@")[0]}</p>
-                  <span>Sign Out</span>
-                </div>
-              ) : (
-                <Link to="/auth" className={classes.authSection}>
-                  <p>Hello, Sign In</p>
-                  <span>Account & Lists</span>
-                </Link>
-              )}
-
-              <Link to="/orders">
-                <p>Returns</p>
-                <span>& Orders</span>
-              </Link>
-              <Link to="/cart" className={classes.cart}>
-                <BiCart size={35} />
-                <span>{basket.length}</span>
-              </Link>
-            </div>
-          </div>
-        </section>
-        <LowerHeader />
-      </section>
-    </>
-  );
+export default function Header(){
+ const [{basket,user},dispatch]=useContext(DataContext);
+ const location=useLocation();
+ const {BereketEndPoint}=useParams();
+ const routeQuery=new URLSearchParams(location.search).get("q")||"";
+ const [query,setQuery]=useState(routeQuery);
+ const [category,setCategory]=useState(BereketEndPoint||"");
+ useEffect(()=>{setQuery(routeQuery);setCategory(BereketEndPoint||"");},[location.key,routeQuery,BereketEndPoint]);
+ const navigate=useNavigate();
+ const count=basket.reduce((n,item)=>n+(item.amount||1),0);
+ const signOut=()=>{dispatch({type:Type.EMPTY_BASKET});localStorage.removeItem("basket");auth?.signOut();};
+ return <header className={styles.fixed}>
+  <div className={styles.header_container}>
+   <Link to="/" className={styles.brand} aria-label="Gulit home"><span className={styles.mark}>g.</span><span>gulit<span className={styles.dot}>.</span></span></Link>
+   <div className={styles.delivery}><FiMapPin size={19}/><div><small>Deliver to</small><strong>Ethiopia</strong></div></div>
+   <form className={styles.search} onSubmit={e=>{e.preventDefault();navigate((category?"/category/"+encodeURIComponent(category):"/search")+"?q="+encodeURIComponent(query.trim()));}}>
+    <select aria-label="Search category" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All</option>{categoryInfos.map(c=><option key={c.name} value={c.name}>{c.title}</option>)}</select>
+    <FiSearch aria-hidden="true"/><input aria-label="Search products" placeholder="Find something good..." value={query} onChange={e=>setQuery(e.target.value)}/><button type="submit">Search</button>
+   </form>
+   <div className={styles.order_container}>
+    <label className={styles.language}><FiGlobe size={17}/><select aria-label="Language"><option value="en">EN</option></select></label>
+    {user?.uid?<button className={styles.authSection} type="button" onClick={signOut}><FiUser/><span><small>Hello, {user.email?.split("@")[0]}</small>Sign out</span></button>:<Link to="/auth" className={styles.authSection}><FiUser/><span><small>Hello, sign in</small>Account</span></Link>}
+    <Link to="/orders">Orders</Link>
+    <Link to="/cart" className={styles.cart} aria-label={`Shopping bag, ${count} items`}><FiShoppingBag size={23}/><span>{count}</span></Link>
+   </div>
+  </div>
+  <LowerHeader/>
+ </header>;
 }
-
-export default Header;

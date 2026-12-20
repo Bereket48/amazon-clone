@@ -8,6 +8,7 @@ import Loader from "../Loader/MyLoader";
 function Product() {
   const [products, setProducts] = useState([]); //initialize products as an empty array to ensure .map() works on the first render, as .map() works on empty arrays — it just returns an empty array.
   const [isLoading, setIsLoading] = useState(true);
+  const [error,setError]=useState("");
 
   useEffect(() => {
     axios
@@ -29,7 +30,10 @@ function Product() {
       {isLoading ? (
         <Loader />
       ) : (
-        <section className={classes.products_container}>
+        <section id="products" style={{scrollMarginTop:150}}>
+          <h2 style={{maxWidth:1308,margin:"24px auto 16px",padding:"0 25px"}}>Explore products</h2>
+          {error && <p role="status" style={{padding:25,textAlign:"center"}}>{error}</p>}
+          <div className={classes.products_container}>
           {products.map((singleProduct) => (
             <ProductCard
               product={singleProduct}
@@ -37,6 +41,7 @@ function Product() {
               renderAdd={true}
             />
           ))}
+          </div>
         </section>
       )}
     </>

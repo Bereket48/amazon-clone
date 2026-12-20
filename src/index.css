@@ -1,11 +1,9 @@
-*{
-    padding: 0;
-    margin: 0;
-    font-family: sans-serif;
-    box-sizing: border-box;
-}
-
-:root {
-    --primary-color: #febd69;
-    --primary-shade: #d49644;
-}
+*{box-sizing:border-box}
+:root{font-family:"Segoe UI",Arial,sans-serif;color:#242b28;background:#f7f3eb;--primary-color:#205744;--primary-shade:#174334;--paper:#fffdf8;--muted:#68736c;--line:#e1e1d7;--accent:#d49a42}
+body{margin:0;min-width:320px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #bd873b;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.55}
+h1,h2,h3,p{margin:0}

@@ -15,9 +15,10 @@ const firebaseConfig = {
 export default firebaseConfig;
 
 // Initialize Firebase
-const app = firebase.initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = app.firestore();
+const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.authDomain && firebaseConfig.appId);
+const app = configured ? firebase.initializeApp(firebaseConfig) : null;
+export const auth = app ? getAuth(app) : null;
+export const db = app ? app.firestore() : null;
 
 // ⚠️ Issues and Best Practice Warnings:
 // Mixing Modular and Compat SDKs: Using both firebase/compat and the modular API (getAuth) is not recommended.

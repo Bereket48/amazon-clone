@@ -1,16 +1,13 @@
 import React from "react";
 import Header from "../Header/Header";
+import styles from "./Layout.module.css";
 function Layout({ children }) {
   return (
-    <div>
+    <div className={styles.layout}>
       <Header />
-      {children}
+      <div className={styles.content}>{children}</div>
+      <footer className={styles.footer}>Designed and developed by Bereket Abate.</footer>
     </div>
   );
 }
-
 export default Layout;
-
-// children is a special prop in React
-// React automatically passes whatever is between the opening and closing tags of a component into that component as a prop called children.
-// You don’t need to declare it yourself — React does it for you.

@@ -8,7 +8,8 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 // Initialize Stripe with secret key
-const stripe = require("stripe")(process.env.STRIPE_KEY);
+const testKey = process.env.STRIPE_KEY || "";
+const stripe = /^(sk|rk)_test_/.test(testKey) ? require("stripe")(testKey) : null;
 
 // Create Express app
 const app = express();
@@ -23,6 +24,7 @@ app.get("/", (req, res) => {
 
 // Payment creation route
 // [app.post("/payment/create", async (req, res) => {
+  if (!stripe) return res.status(503).json({ message: "Stripe test mode is not configured." });
 //   const total = req.query.total;
 //   if (total > 0) {
 //     console.log("Payment received", total);
@@ -32,6 +34,7 @@ app.get("/", (req, res) => {
 
 // Then if we would send a POST request using Thunder client as (http://127.0.0.1:5001/clone-b2e84/us-central1/api/payment/create?total=300), we would get result.]
 app.post("/payment/create", async (req, res) => {
+  if (!stripe) return res.status(503).json({ message: "Stripe test mode is not configured." });
   const total = parseInt(req.query.total, 10); // Ensure it's a number by extracting and converting the total value from the query string of the incoming HTTP request. JavaScript treats everything from the query as a string. The 10 tells JavaScript to use base 10 (decimal) — this avoids bugs if the number starts with a 0 (which could be interpreted as octal in older JS versions).
   if (total > 0) {
     try {
@@ -44,7 +47,7 @@ app.post("/payment/create", async (req, res) => {
       });
     } catch (error) {
       logger.error("Stripe error:", error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: "Unable to create test payment." });
     }
   } else {
     res.status(400).json({

@@ -1,16 +1,20 @@
-.hero_img {
-  position: relative;
-}
-
-.hero_img::before {
-  content: "";
-  position: absolute;
-  bottom: 0px;
-  width: 100%;
-  height: 300px;
-  background-image: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0),
-    rgba(255, 255, 255)
-  );
-}
+.hero{max-width:1308px;margin:28px auto 0;min-height:350px;display:grid;grid-template-columns: 44% 56%;overflow:hidden;border-radius:24px;background:#205744;color:#fffdf8}
+.content{padding:55px 42px 50px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:19px}
+.kicker{text-transform:uppercase;font-size:12px;letter-spacing:.15em;color:#f0ce9b;font-weight:700}
+.content h1{font-size:clamp(35px,4.2vw,64px);line-height:1.04;letter-spacing:-.035em;font-family:Georgia,serif;font-weight:400}
+.content>p:not(.kicker){line-height:1.6;max-width:345px;color:#e3ebe2;font-size:16px}
+.content a{display:inline-flex;gap:14px;align-items:center;background:#d49a42;color:#242b28;font-weight:700;padding:13px 19px;border-radius:9px;text-decoration:none}
+.hero img{width:100%;height:100%;min-height:350px;object-fit:cover;display:block}
+@media(max-width:1375px){.hero{margin-inline:25px}}
+@media(max-width:760px){.hero{margin:18px 16px;grid-template-columns:1fr}.content{padding:32px 24px}.hero img{height:225px;min-height:0}}
+.wrapper{position:relative;max-width:1308px;margin:28px auto 0;border-radius:24px;overflow:hidden}
+.wrapper .hero{margin:0;text-align:left;border-radius:0;min-height:390px}
+.wrapper .hero img{height:100%;min-height:390px;max-height:430px;object-fit:cover}
+.wrapper :global(.carousel .slide){background:#205744}
+.wrapper :global(.carousel .control-arrow){background:rgba(20,50,40,.55);opacity:1;top:50%;bottom:auto;transform:translateY(-50%);height:42px;width:32px;border-radius:4px}
+.wrapper :global(.carousel .control-dots){margin:10px 0}
+.wrapper :global(.carousel .control-dots .dot){background:#fffdf8}
+.pause{position:absolute;bottom:12px;right:16px;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;color:white;background:#205744;z-index:2}
+@media(max-width:1375px){.wrapper{margin-inline:25px}}
+@media(max-width:760px){.wrapper{margin:18px 16px 0}.wrapper .hero{min-height:0}.wrapper .hero img{height:225px;min-height:0}.wrapper .content{min-height:270px;padding-inline:40px}.wrapper .content h1{font-size:35px}}
+.extendedTitle .content h1{font-size:clamp(35px,3.6vw,56px)}

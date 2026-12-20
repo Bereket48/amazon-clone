@@ -8,8 +8,8 @@ function Orders() {
   const [{ user }, dispatch] = useContext(DataContext);
   const [orders, setOrders] = useState([]);
   useEffect(() => {
-    if (user) {
-      db.collection("users")
+    if (user?.uid && db) {
+      return db.collection("users")
         .doc(user.uid)
         .collection("orders")
         .orderBy("created", "desc")
@@ -25,7 +25,7 @@ function Orders() {
     } else {
       setOrders([]);
     }
-  }, []);
+  }, [user]);
   return (
     <Layout>
       <section className={classes.container}>

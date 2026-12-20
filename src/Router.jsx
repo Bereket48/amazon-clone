@@ -12,9 +12,8 @@ import ProductDetail from "./Pages/ProductDetail/ProductDetail";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
-const stripePromise = loadStripe(
-  "pk_test_51RTpbzIKxQwvWyaB54l42Ll2if9KC5zLz02OJnLsKvwTKNMzyJigRrkcGMkiFqkOc8coU1qK3K2N0CUnS6cGuYuV00vb1va27l"
-);
+const stripeKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || "pk_test_51RTpbzIKxQwvWyaB54l42Ll2if9KC5zLz02OJnLsKvwTKNMzyJigRrkcGMkiFqkOc8coU1qK3K2N0CUnS6cGuYuV00vb1va27l";
+const stripePromise = stripeKey.startsWith("pk_test_") ? loadStripe(stripeKey) : Promise.resolve(null);
 
 function Routing() {
   return (
@@ -25,6 +24,7 @@ function Routing() {
         typed, linked to, or navigated to in code) */}
         <Route path="/" element={<Landing />} />
         <Route path="/auth" element={<Auth />} />
+        <Route path="/search" element={<Results />} />
         <Route
           path="/payments"
           element={

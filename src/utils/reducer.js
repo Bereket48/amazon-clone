@@ -3,7 +3,7 @@ import { Type } from "./action.type";
 
 export const initialState = {
   basket: [],
-  user: []
+  user: null
 };
 
 // export const reducer =(state, action)=>{

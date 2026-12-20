@@ -8,7 +8,8 @@ import { auth } from "./utils/firebase";
 function App() {
   const [{ user }, dispatch] = useContext(DataContext);
   useEffect(() => {
-    auth.onAuthStateChanged((authUser) => {
+    if (!auth) return;
+    return auth.onAuthStateChanged((authUser) => {
       if (authUser) {
         //console.log(authUser);
         dispatch({

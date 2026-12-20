@@ -25,7 +25,7 @@ function ProductDetail() {
         console.log(err);
         SetIsLoading(false);
       });
-  }, []);
+  }, [productId]);
   return (
     <Layout>
       {isLoading ? (
@@ -36,6 +36,7 @@ function ProductDetail() {
           flex={true}
           renderDesc={true}
           renderAdd={true}
+          fullDetails={true}
         />
       )}
     </Layout>
