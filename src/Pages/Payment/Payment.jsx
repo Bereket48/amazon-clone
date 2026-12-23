@@ -155,13 +155,13 @@ function Payment() {
                   }}
                 >
                   <strong>Stripe Sandbox — Test Payment</strong>
-
-                  <p>No real money is transferred.</p>
-                  <p>Card number: 4242 4242 4242 4242</p>
-                  <p>Expiry: Any future date</p>
-                  <p>CVC: 123</p>
-                  <p>ZIP code (if requested): 12345</p>
-
+                  <div style={{ display: "grid", gap: "4px" }}>
+                    <small>No real money is transferred.</small>
+                    <small>Card number: 4242 4242 4242 4242</small>
+                    <small>Expiry: Any future date</small>
+                    <small>CVC: 123</small>
+                    <small>ZIP code (if requested): 12345</small>
+                  </div>
                   <button
                     type="button"
                     onClick={async () => {
