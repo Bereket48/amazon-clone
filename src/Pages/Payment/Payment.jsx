@@ -27,7 +27,9 @@ function Payment() {
   const stripe = useStripe();
   const elements = useElements();
   const navigate = useNavigate();
-  const checkoutEnabled = import.meta.env.VITE_ENABLE_DEMO_CHECKOUT === "true" && Boolean(import.meta.env.VITE_PAYMENT_API_URL);
+  const checkoutEnabled =
+    import.meta.env.VITE_ENABLE_DEMO_CHECKOUT === "true" &&
+    Boolean(import.meta.env.VITE_PAYMENT_API_URL);
 
   const handleChange = (e) => {
     // console.log(e);
@@ -36,7 +38,15 @@ function Payment() {
 
   const handlePayment = async (e) => {
     e.preventDefault();
-    if (!checkoutEnabled || !stripe || !elements || !db || !user?.uid || processing) return; //To prevent form's default behavior of refreshing page on submit, thus we won't lose our state data.
+    if (
+      !checkoutEnabled ||
+      !stripe ||
+      !elements ||
+      !db ||
+      !user?.uid ||
+      processing
+    )
+      return; //To prevent form's default behavior of refreshing page on submit, thus we won't lose our state data.
     try {
       setProcessing(true);
       // Step 1. We reach out to the backend || firebase functions to get the client secret (we use axios to fetch the data)
@@ -53,14 +63,22 @@ function Payment() {
       //     card: elements.getElement(CardElement),
       //   },
       // });
-      const { paymentIntent, error: confirmationError } = await stripe.confirmCardPayment(clientSecret, {
-        payment_method: {
-          card: elements.getElement(CardElement),
-        },
-      }); //Destructuring the "confirmation" object and accessing it's property "paymentIntent"
+      const { paymentIntent, error: confirmationError } =
+        await stripe.confirmCardPayment(clientSecret, {
+          payment_method: {
+            card: elements.getElement(CardElement),
+          },
+        }); //Destructuring the "confirmation" object and accessing it's property "paymentIntent"
 
-      if (confirmationError || !paymentIntent || paymentIntent.status !== "succeeded" || paymentIntent.livemode) {
-        setCardError(confirmationError?.message || "The test payment was not completed.");
+      if (
+        confirmationError ||
+        !paymentIntent ||
+        paymentIntent.status !== "succeeded" ||
+        paymentIntent.livemode
+      ) {
+        setCardError(
+          confirmationError?.message || "The test payment was not completed.",
+        );
         setProcessing(false);
         return;
       }
@@ -77,12 +95,11 @@ function Payment() {
           amount: paymentIntent.amount,
           created: paymentIntent.created,
         });
-        //Now the basket needs to be emptied
-        dispatch({type: Type.EMPTY_BASKET})
-
+      //Now the basket needs to be emptied
+      dispatch({ type: Type.EMPTY_BASKET });
 
       setProcessing(false);
-      navigate("/orders", {state:{msg:"You have placed a new Order"}})
+      navigate("/orders", { state: { msg: "You have placed a new Order" } });
     } catch (error) {
       console.error("Payment error:", error);
       setCardError("Something went wrong with your payment.");
@@ -93,7 +110,9 @@ function Payment() {
   return (
     <Layout>
       {/* header */}
-      <div className={classes.payment_header}>Demo checkout ({totalItem} items)</div>
+      <div className={classes.payment_header}>
+        Demo checkout ({totalItem} items)
+      </div>
       {/* payment method */}
       <section className={classes.payment}>
         {/* address */}
@@ -125,9 +144,52 @@ function Payment() {
                 {cardError && (
                   <small style={{ color: "red" }}>{cardError}</small>
                 )}
-                <p style={{marginBottom:16}}>Demo checkout only. Do not enter real payment details.</p>
-                <CardElement onChange={handleChange} options={{disabled: !checkoutEnabled}} />
-                {!checkoutEnabled && <p role="status" style={{marginTop:12}}>Test checkout submission is unavailable until the sandbox backend is configured.</p>}
+                <div
+                  style={{
+                    background: "#eef4ef",
+                    borderRadius: "10px",
+                    padding: "16px",
+                    marginBottom: "16px",
+                    color: "#205544",
+                    lineHeight: "1.7",
+                  }}
+                >
+                  <strong>Stripe Sandbox — Test Payment</strong>
+
+                  <p>No real money is transferred.</p>
+                  <p>Card number: 4242 4242 4242 4242</p>
+                  <p>Expiry: Any future date</p>
+                  <p>CVC: 123</p>
+                  <p>ZIP code (if requested): 12345</p>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText("4242424242424242");
+                        alert("Test card number copied.");
+                      } catch {
+                        alert("Please copy the test card number manually.");
+                      }
+                    }}
+                  >
+                    Copy test card number
+                  </button>
+
+                  <p>
+                    <strong>Do not enter real card details.</strong>
+                  </p>
+                </div>
+                <CardElement
+                  onChange={handleChange}
+                  options={{ disabled: !checkoutEnabled }}
+                />
+                {!checkoutEnabled && (
+                  <p role="status" style={{ marginTop: 12 }}>
+                    Test checkout submission is unavailable until the sandbox
+                    backend is configured.
+                  </p>
+                )}
                 {/* price */}
                 <div className={classes.payment_price}>
                   <div>
@@ -139,7 +201,16 @@ function Payment() {
                   These hooks (useStripe, useElements) may return null before Stripe is
                   fully loaded. So you should disable the button until they're
                   ready. */}
-                  <button type="submit" disabled={!checkoutEnabled || !stripe || !elements || processing || total <= 0}>
+                  <button
+                    type="submit"
+                    disabled={
+                      !checkoutEnabled ||
+                      !stripe ||
+                      !elements ||
+                      processing ||
+                      total <= 0
+                    }
+                  >
                     {processing ? (
                       <div className={classes.loading}>
                         <ClipLoader color="gray" size={12} />
