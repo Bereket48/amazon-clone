@@ -50,9 +50,14 @@ function Payment() {
     try {
       setProcessing(true);
       // Step 1. We reach out to the backend || firebase functions to get the client secret (we use axios to fetch the data)
+      const idToken = await user.getIdToken();
+
       const response = await axiosInstance({
         method: "POST",
         url: `/payment/create?total=${Math.round(total * 100)}`,
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+        },
       });
       // console.log(response.data);
       const clientSecret = response.data?.clientSecret;
